@@ -1,0 +1,10 @@
+.env*
+.github*
+node_modules/
+.git*
+vendor/
+resources/js/wayfinder
+tests
+bootstrap/cache/*.php
+storage/logs/*
+database/*.sqlite

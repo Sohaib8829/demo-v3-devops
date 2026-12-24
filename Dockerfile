@@ -1,0 +1,34 @@
+#INSTALLING DEPENDENCIES
+FROM php:8.5-alpine AS deps
+#TOOLS FOR RUNNING COMPOSER
+RUN apk add --no-cache git unzip 
+#COPYING COMPOSER FROM DIFF IMAGE
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+WORKDIR /app
+COPY composer.json composer.lock ./
+RUN composer install --no-dev --no-scripts --no-autoloader --prefer-dist
+
+#GENERATING BUILD FILES
+FROM deps AS wayfinder 
+COPY . ./
+RUN composer dump-autoload --no-dev
+RUN php artisan wayfinder:generate
+
+#INSTALLING NODEJS DEPS
+FROM node:22-alpine AS frontend
+WORKDIR /app
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml .npmrc ./
+RUN npm install -g pnpm@11
+RUN pnpm install --frozen-lockfile
+COPY . .
+COPY --from=wayfinder /app/resources/js/wayfinder ./resources/js/wayfinder
+RUN pnpm run build
+
+#PRODUCTION STAGE
+FROM php:8.5-fpm-alpine AS prod
+WORKDIR /app
+COPY --from=wayfinder --chown=www-data:www-data /app ./
+COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
+USER www-data
+EXPOSE 9000
+CMD ["php-fpm"]
