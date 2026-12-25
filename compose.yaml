@@ -66,6 +66,16 @@ services:
     depends_on:
       db:
         condition: service_healthy      
+
+  worker:
+    image: demo-v3-app
+    command: ["php","artisan","queue:work"]
+    environment: *app-env
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy      
   web:
     build:
       context: .
