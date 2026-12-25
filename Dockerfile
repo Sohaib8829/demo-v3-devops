@@ -31,7 +31,7 @@ RUN pnpm run build
 #PRODUCTION STAGE
 FROM php:8.5-fpm-alpine AS prod
 WORKDIR /app
-RUN docker-php-ext-install pdo_mysql
+RUN docker-php-ext-install pdo_mysql pcntl
 COPY --from=wayfinder --chown=www-data:www-data /app ./
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 USER www-data

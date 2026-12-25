@@ -23,7 +23,8 @@ services:
         VITE_REVERB_HOST: localhost
         VITE_REVERB_PORT: 8081
         VITE_REVERB_SCHEME: http
-    environment:
+    image: demo-v3-app
+    environment: &app-env
       APP_KEY: ${APP_KEY}
       APP_URL: http://localhost:8080
       LOG_CHANNEL: stderr
@@ -33,9 +34,26 @@ services:
       DB_DATABASE: demo
       DB_USERNAME: demo
       DB_PASSWORD: ${MYSQL_PASSWORD}
+      BROADCAST_CONNECTION: reverb
+      REVERB_APP_ID: ${REVERB_APP_ID}
+      REVERB_APP_KEY: local-key
+      REVERB_APP_SECRET: ${REVERB_APP_SECRET}
+      REVERB_HOST: reverb
+      REVERB_PORT: 8080
+      REVERB_SCHEME: http
     depends_on:
       db:
         condition: service_healthy
+
+  reverb:
+    image: demo-v3-app
+    command: ["php","artisan","reverb:start", "--host=0.0.0.0", "--port=8080"]
+    environment: *app-env
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy      
   web:
     build:
       context: .
