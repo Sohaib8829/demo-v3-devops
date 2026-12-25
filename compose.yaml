@@ -13,7 +13,13 @@ services:
       interval: 10s
       timeout: 5s
       retries: 10
-
+  redis:
+    image: redis:8-alpine
+    healthcheck:
+      test: ["CMD","redis-cli","ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
   app:
     build: 
       context: .
@@ -41,8 +47,14 @@ services:
       REVERB_HOST: reverb
       REVERB_PORT: 8080
       REVERB_SCHEME: http
+      REDIS_HOST: redis
+      CACHE_STORE: redis
+      SESSION_DRIVER: redis
+      QUEUE_CONNECTION: redis
     depends_on:
       db:
+        condition: service_healthy
+      redis:
         condition: service_healthy
 
   reverb:

@@ -32,6 +32,10 @@ RUN pnpm run build
 FROM php:8.5-fpm-alpine AS prod
 WORKDIR /app
 RUN docker-php-ext-install pdo_mysql pcntl
+RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
+    && pecl install redis \
+    && docker-php-ext-enable redis \
+    && apk del .build-deps
 COPY --from=wayfinder --chown=www-data:www-data /app ./
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 USER www-data
