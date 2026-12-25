@@ -22,13 +22,24 @@ RUN npm install -g pnpm@11
 RUN pnpm install --frozen-lockfile
 COPY . .
 COPY --from=wayfinder /app/resources/js/wayfinder ./resources/js/wayfinder
+ARG VITE_REVERB_APP_KEY
+ARG VITE_REVERB_HOST
+ARG VITE_REVERB_PORT
+ARG VITE_REVERB_SCHEME
 RUN pnpm run build
 
 #PRODUCTION STAGE
 FROM php:8.5-fpm-alpine AS prod
 WORKDIR /app
+RUN docker-php-ext-install pdo_mysql
 COPY --from=wayfinder --chown=www-data:www-data /app ./
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
 USER www-data
 EXPOSE 9000
 CMD ["php-fpm"]
+
+#WEB SERVER STAGE
+FROM nginx:1.30-alpine AS web
+COPY --from=wayfinder /app/public /app/public
+COPY --from=frontend /app/public/build /app/public/build
+COPY docker/nginx.conf /etc/nginx/conf.d/default.conf

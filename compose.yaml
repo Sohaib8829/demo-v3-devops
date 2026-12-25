@@ -1,0 +1,54 @@
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: demo
+      MYSQL_USER: demo
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD","mysqladmin","ping","-h","127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: 
+      context: .
+      target: prod
+      args:
+        VITE_REVERB_APP_KEY: local-key
+        VITE_REVERB_HOST: localhost
+        VITE_REVERB_PORT: 8081
+        VITE_REVERB_SCHEME: http
+    environment:
+      APP_KEY: ${APP_KEY}
+      APP_URL: http://localhost:8080
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: mysql
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_DATABASE: demo
+      DB_USERNAME: demo
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      target: web
+      args:
+        VITE_REVERB_APP_KEY: local-key
+        VITE_REVERB_HOST: localhost
+        VITE_REVERB_PORT: 8081
+        VITE_REVERB_SCHEME: http
+    ports: 
+      - "8080:80"
+    depends_on:
+      - app
+
+volumes:
+  db_data:
