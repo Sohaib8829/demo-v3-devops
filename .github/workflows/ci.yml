@@ -1,0 +1,18 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/shivammathur@v6
+        with:
+          php-version: '8.5'
+      - run: composer install
+      - run: vendor/bin/pint --test
