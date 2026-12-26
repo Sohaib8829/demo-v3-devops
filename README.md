@@ -79,7 +79,7 @@ php artisan test tests/Browser/Features/Forms
 php artisan test --filter="useForm"
 ```
 
-Browser test require Playwright:
+Browser tests require Playwright:
 
 ```bash
 pnpm exec playwright install
