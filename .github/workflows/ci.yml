@@ -62,8 +62,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v6
-      - run: docker build --target prod --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http -t demo-v3-app:${{ github.sha }} .
-      - run: docker build --target web --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http -t demo-v3-web:${{ github.sha }} .
+      - run: docker build --target prod --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/Sohaib8829/demo-v3-devops -t demo-v3-app:${{ github.sha }} .
+      - run: docker build --target web --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/Sohaib8829/demo-v3-devops -t demo-v3-web:${{ github.sha }} .
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: demo-v3-app:${{ github.sha }}
