@@ -52,11 +52,26 @@ jobs:
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+  docker:
+    needs: [lint,test,security]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - run: docker build --target prod -t demo-v3-app:${{github.sha}} .
+      - run: docker build --target web -t demo-v3-app:${{github.sha}} .
+      - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
+        with:
+          image-ref: demo-v3-app:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+          ignore-unfixed: true        
   ci-gate:
     if: always()                        
-    needs: [lint, test, security]       
+    needs: [lint, test, security,docker]       
     runs-on: ubuntu-latest
     steps:
       - name: Check all jobs
         if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') || contains(needs.*.result, 'skipped')
         run: exit 1
+
