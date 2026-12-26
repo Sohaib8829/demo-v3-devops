@@ -56,10 +56,14 @@ jobs:
   docker:
     needs: [lint,test,security]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
     steps:
       - uses: actions/checkout@v6
-      - run: docker build --target prod -t demo-v3-app:${{github.sha}} .
-      - run: docker build --target web -t demo-v3-web:${{github.sha}} .
+      - run: docker build --target prod --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http -t demo-v3-app:${{ github.sha }} .
+      - run: docker build --target web --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http -t demo-v3-web:${{ github.sha }} .
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
         with:
           image-ref: demo-v3-app:${{ github.sha }}
@@ -72,6 +76,15 @@ jobs:
           severity: HIGH,CRITICAL
           exit-code: '1'
           ignore-unfixed: true        
+      - name: Push images to GHCR
+        if: github.event_name == 'push'
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u ${{ github.actor }} --password-stdin
+          for name in app web; do
+            image=ghcr.io/sohaib8829/demo-v3-$name:${{ github.sha }}
+            docker tag demo-v3-$name:${{ github.sha }} $image
+            docker push $image
+          done       
   ci-gate:
     if: always()                        
     needs: [lint, test, security,docker]       
