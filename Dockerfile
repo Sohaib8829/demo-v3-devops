@@ -38,12 +38,14 @@ RUN apk add --no-cache --virtual .build-deps $PHPIZE_DEPS \
     && apk del .build-deps
 COPY --from=wayfinder --chown=www-data:www-data /app ./
 COPY --from=frontend --chown=www-data:www-data /app/public/build ./public/build
+RUN apk upgrade --no-cache
 USER www-data
 EXPOSE 9000
 CMD ["php-fpm"]
 
 #WEB SERVER STAGE
 FROM nginx:1.30-alpine AS web
+RUN apk upgrade --no-cache
 COPY --from=wayfinder /app/public /app/public
 COPY --from=frontend /app/public/build /app/public/build
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
