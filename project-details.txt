@@ -1,1 +1,1 @@
-This is a laravel and vue.js project
+This is a laravel and vue.js project with implementation of docker
