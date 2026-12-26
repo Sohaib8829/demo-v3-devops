@@ -17,3 +17,4 @@ jobs:
       - run: composer install
       - run: vendor/bin/pint --test
       - run: vendor/bin/phpstan analyse --memory-limit=1G
+      - run: php -v
