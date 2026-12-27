@@ -1,0 +1,9 @@
+services:
+  app:
+    image: ghcr.io/sohaib8829/demo-v3-app:${IMAGE_TAG}
+  worker:
+    image: ghcr.io/sohaib8829/demo-v3-app:${IMAGE_TAG}
+  reverb:
+    image: ghcr.io/sohaib8829/demo-v3-app:${IMAGE_TAG}
+  web:
+    image: ghcr.io/sohaib8829/demo-v3-web:${IMAGE_TAG}

@@ -87,6 +87,12 @@ services:
         VITE_REVERB_SCHEME: http
     ports: 
       - "8080:80"
+    healthcheck:
+      test: ["CMD","wget", "-q", "-O", "/dev/null", "http://127.0.0.1/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     depends_on:
       - app
 
