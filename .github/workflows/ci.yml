@@ -10,7 +10,7 @@ jobs:
   lint:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - uses: shivammathur/setup-php@v2
         with:
           php-version: '8.5'
@@ -21,11 +21,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v7
     - uses: shivammathur/setup-php@v2
       with:
         php-version: '8.5'
-    - uses: actions/setup-node@v6
+    - uses: actions/setup-node@v7
       with:
         node-version: '22'
     - run: npm install -g pnpm@11
@@ -40,16 +40,16 @@ jobs:
   security:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with: 
           node-version: '22'
       - run: npm install -g pnpm@11
       - run: composer audit --locked
       - run: pnpm audit --audit-level=high
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
 
@@ -61,7 +61,7 @@ jobs:
       packages: write
 
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - run: docker build --target prod --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/Sohaib8829/demo-v3-devops -t demo-v3-app:${{ github.sha }} .
       - run: docker build --target web --build-arg VITE_REVERB_APP_KEY=local-key --build-arg VITE_REVERB_HOST=localhost --build-arg VITE_REVERB_PORT=8081 --build-arg VITE_REVERB_SCHEME=http --provenance=false --sbom=false --label org.opencontainers.image.source=https://github.com/Sohaib8829/demo-v3-devops -t demo-v3-web:${{ github.sha }} .
       - uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
